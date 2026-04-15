@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  oracle-xe:
+    image: container-registry.oracle.com/database/express:latest
+    container_name: cbm-tickets-oracle
+    restart: unless-stopped
+    ports:
+      - '1521:1521'   # Listener Oracle
+      - '5500:5500'   # Oracle Enterprise Manager Express
+    environment:
+      ORACLE_PWD: ${ORACLE_SYS_PWD:-CbmTickets#SYS2024}
+      ORACLE_CHARACTERSET: AL32UTF8
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+      - ./scripts/oracle:/opt/oracle/scripts/setup
+    healthcheck:
+      test: ['CMD', '/opt/oracle/checkDBStatus.sh']
+      interval: 30s
+      timeout: 10s
+      retries: 25
+      start_period: 3m
+    shm_size: '1gb'
+
+volumes:
+  oracle-data:
+    name: cbm-tickets-oracle-data
